@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Calculator</title>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #1a1a2e;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      font-family: 'Share Tech Mono', monospace;
+    }
+
+    .calc {
+      background: #16213e;
+      border-radius: 16px;
+      padding: 24px;
+      width: 320px;
+      box-shadow: 0 20px 60px #0008, 0 0 0 1px #ffffff0a;
+    }
+
+    .display {
+      background: #0f0f23;
+      border-radius: 10px;
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      text-align: right;
+      min-height: 90px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+
+    .expr {
+      font-size: 0.75rem;
+      color: #4a6fa5;
+      min-height: 18px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      margin-bottom: 6px;
+    }
+
+    .main {
+      font-size: 2.2rem;
+      color: #e8e8f0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    button {
+      height: 60px;
+      border: none;
+      border-radius: 10px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: transform 0.08s, filter 0.08s;
+      outline: none;
+    }
+
+    button:active { transform: scale(0.93); filter: brightness(1.2); }
+
+    /* Number buttons */
+    .btn-num {
+      background: #1e2d50;
+      color: #c8d8f0;
+    }
+    .btn-num:hover { background: #253660; }
+
+    /* Operator buttons */
+    .btn-op {
+      background: #1a3a5c;
+      color: #7eb8d4;
+    }
+    .btn-op:hover { background: #1e4470; }
+
+    /* Equals */
+    .btn-eq {
+      background: #2e7d9e;
+      color: #fff;
+      grid-column: span 2;
+    }
+    .btn-eq:hover { background: #3590b5; }
+
+    /* Clear / Special */
+    .btn-clr {
+      background: #4a1c1c;
+      color: #f08080;
+    }
+    .btn-clr:hover { background: #5e2222; }
+
+    .btn-del {
+      background: #2a1f3d;
+      color: #c080e0;
+    }
+    .btn-del:hover { background: #352650; }
+
+    .btn-zero {
+      grid-column: span 2;
+    }
+
+    .btn-pct {
+      background: #1a3a5c;
+      color: #7eb8d4;
+    }
+    .btn-pct:hover { background: #1e4470; }
+  </style>
+</head>
+<body>
+  <div class="calc">
+    <div class="display">
+      <div class="expr" id="expr"></div>
+      <div class="main" id="main">0</div>
+    </div>
+
+    <div class="buttons">
+      <!-- Row 1 -->
+      <button class="btn-clr"  onclick="clearAll()">AC</button>
+      <button class="btn-del"  onclick="deleteLast()">⌫</button>
+      <button class="btn-pct"  onclick="percent()">%</button>
+      <button class="btn-op"   onclick="op('/')">÷</button>
+
+      <!-- Row 2 -->
+      <button class="btn-num"  onclick="num('7')">7</button>
+      <button class="btn-num"  onclick="num('8')">8</button>
+      <button class="btn-num"  onclick="num('9')">9</button>
+      <button class="btn-op"   onclick="op('*')">×</button>
+
+      <!-- Row 3 -->
+      <button class="btn-num"  onclick="num('4')">4</button>
+      <button class="btn-num"  onclick="num('5')">5</button>
+      <button class="btn-num"  onclick="num('6')">6</button>
+      <button class="btn-op"   onclick="op('-')">−</button>
+
+      <!-- Row 4 -->
+      <button class="btn-num"  onclick="num('1')">1</button>
+      <button class="btn-num"  onclick="num('2')">2</button>
+      <button class="btn-num"  onclick="num('3')">3</button>
+      <button class="btn-op"   onclick="op('+')">+</button>
+
+      <!-- Row 5 -->
+      <button class="btn-num btn-zero" onclick="num('0')">0</button>
+      <button class="btn-num"  onclick="dot()">.</button>
+      <button class="btn-eq"   onclick="equals()">=</button>
+    </div>
+  </div>
+
+  <script>
+    let current = '0';
+    let expression = '';
+    let justEvaled = false;
+
+    const mainEl = document.getElementById('main');
+    const exprEl = document.getElementById('expr');
+
+    function update() {
+      mainEl.textContent = current;
+      exprEl.textContent = expression;
+    }
+
+    function num(n) {
+      if (justEvaled) { current = n; expression = ''; justEvaled = false; }
+      else current = current === '0' ? n : current + n;
+      update();
+    }
+
+    function dot() {
+      if (justEvaled) { current = '0.'; expression = ''; justEvaled = false; }
+      else if (!current.includes('.')) current += '.';
+      update();
+    }
+
+    function op(o) {
+      justEvaled = false;
+      const sym = { '+': '+', '-': '−', '*': '×', '/': '÷' }[o];
+      expression = (expression ? expression + ' ' : '') + current + ' ' + sym;
+      current = '0';
+      update();
+    }
+
+    function equals() {
+      if (!expression) return;
+      const raw = expression.replace(/÷/g, '/').replace(/×/g, '*').replace(/−/g, '-');
+      try {
+        const result = Function('"use strict"; return (' + raw + ' ' + current + ')')();
+        expression = raw + ' ' + current + ' =';
+        current = parseFloat(result.toFixed(10)).toString();
+        justEvaled = true;
+      } catch {
+        current = 'Error';
+        expression = '';
+      }
+      update();
+    }
+
+    function percent() {
+      current = (parseFloat(current) / 100).toString();
+      update();
+    }
+
+    function clearAll() {
+      current = '0'; expression = ''; justEvaled = false;
+      update();
+    }
+
+    function deleteLast() {
+      if (justEvaled) return;
+      current = current.length > 1 ? current.slice(0, -1) : '0';
+      update();
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key >= '0' && e.key <= '9') num(e.key);
+      else if (e.key === '.') dot();
+      else if (['+', '-', '*', '/'].includes(e.key)) op(e.key);
+      else if (e.key === 'Enter' || e.key === '=') equals();
+      else if (e.key === 'Backspace') deleteLast();
+      else if (e.key === 'Escape') clearAll();
+      else if (e.key === '%') percent();
+    });
+  </script>
+</body>
+</html>
